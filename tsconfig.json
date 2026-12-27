@@ -1,0 +1,12 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.worker.json" },
+    { "path": "./tsconfig.web.json" },
+    { "path": "./tsconfig.test.json" }
+  ],
+  // The shadcn/ui CLI only reads this file to resolve import aliases.
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/web/*"] }
+  }
+}

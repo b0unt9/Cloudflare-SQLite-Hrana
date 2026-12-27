@@ -1,0 +1,72 @@
+{
+  "name": "cloudflare-sqlite-hrana",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Open-source libSQL Hrana 2/3 server and management dashboard on Cloudflare Durable Objects SQLite",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.20.0",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "dev": "pnpm build && pnpm migrate:local && wrangler dev --infer-origin-from-routes=false",
+    "dev:web": "vite",
+    "build": "vite build",
+    "deploy": "pnpm build && wrangler deploy && pnpm migrate:remote",
+    "deploy:dry-run": "pnpm build && wrangler deploy --dry-run --outdir dist/worker",
+    "migrate:local": "wrangler d1 migrations apply METADATA_DB --local",
+    "migrate:remote": "wrangler d1 migrations apply METADATA_DB --remote",
+    "proto:generate": "buf generate",
+    "typecheck": "pnpm run \"/^typecheck:.*/\"",
+    "typecheck:worker": "tsc --noEmit -p tsconfig.worker.json",
+    "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
+    "typecheck:test": "tsc --noEmit -p tsconfig.test.json",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "pnpm build && vitest run",
+    "test:fuzz": "vitest run --config vitest.fuzz.config.ts --reporter=default"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ]
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.17.0",
+    "@fontsource-variable/geist": "^6.0.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "graphql": "^17.1.0",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.96.0",
+    "radix-ui": "^1.10.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "react-router": "^8.5.5",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@bufbuild/buf": "^1.76.0",
+    "@bufbuild/protoc-gen-es": "^2.17.0",
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@libsql/client": "^0.18.0",
+    "@libsql/hrana-client": "^0.10.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "shadcn": "^4.24.1",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

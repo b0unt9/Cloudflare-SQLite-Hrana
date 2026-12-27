@@ -1,0 +1,70 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cloudflare-sqlite-hrana",
+  "main": "./src/worker/index.ts",
+  "compatibility_date": "2026-12-22",
+  "compatibility_flags": ["nodejs_compat"],
+  // Lock the Worker down to its Custom Domain, where WAF and Access rules apply.
+  "workers_dev": false,
+  "preview_urls": false,
+  // JWT_SECRET is a secret: set it with `wrangler secret put JWT_SECRET`.
+  "vars": {
+    "ENVIRONMENT": "production",
+    "ACCESS_TEAM_DOMAIN": "",
+    // The GraphQL API rejects every request until this is set.
+    "ACCESS_AUD": "",
+    // Switches for the limits below: "true", "1" or "on", and "false", "0" or "off".
+    "HTTP_IP_RATE_LIMIT_ENABLED": "true",
+    "HTTP_DB_RATE_LIMIT_ENABLED": "true",
+    "WS_IP_RATE_LIMIT_ENABLED": "true",
+    "WS_DB_RATE_LIMIT_ENABLED": "true"
+  },
+  // The edge Worker counts requests per client address (IP) and per database (DB). `limit` is any
+  // positive integer, and `period` must be 10 or 60 seconds. Each limit needs a `namespace_id` that
+  // no other Worker in the account uses, because Workers with the same ID share their counters.
+  "ratelimits": [
+    // Hrana over HTTP: generous, because every query is a separate request.
+    {
+      "name": "HTTP_IP_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 600, "period": 60 }
+    },
+    {
+      "name": "HTTP_DB_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 2000, "period": 60 }
+    },
+    // WebSocket handshakes: strict, because a client needs only one connection for many queries.
+    {
+      "name": "WS_IP_RATE_LIMITER",
+      "namespace_id": "1003",
+      "simple": { "limit": 20, "period": 60 }
+    },
+    {
+      "name": "WS_DB_RATE_LIMITER",
+      "namespace_id": "1004",
+      "simple": { "limit": 60, "period": 60 }
+    }
+  ],
+  "assets": {
+    "directory": "./dist/client",
+    "base_path": "/dashboard",
+    // Serves /dashboard itself. The default would redirect it to /dashboard/ first.
+    "html_handling": "none",
+    "not_found_handling": "single-page-application",
+    // Everything else under /dashboard is served by the asset router without a Worker invocation.
+    "run_worker_first": ["/dashboard/graphql"]
+  },
+  "d1_databases": [
+    {
+      "binding": "METADATA_DB",
+      "database_name": "hrana-metadata",
+      // database_id is omitted on purpose: Wrangler provisions the database on first deploy.
+      "migrations_dir": "./migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "HRANA_DO", "class_name": "HranaDurableObject" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["HranaDurableObject"] }]
+}

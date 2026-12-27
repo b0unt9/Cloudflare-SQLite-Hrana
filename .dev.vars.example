@@ -1,0 +1,11 @@
+# Copy this file to .dev.vars for local development.
+ENVIRONMENT=development
+# Skips Cloudflare Access, but only for requests to localhost or 127.0.0.1.
+ACCESS_DEV_BYPASS=true
+# At least 32 bytes. Generate one with: openssl rand -base64 48
+JWT_SECRET=
+# Edge Worker rate limits. Set a switch to false if a local load test exceeds its limit.
+HTTP_IP_RATE_LIMIT_ENABLED=true
+HTTP_DB_RATE_LIMIT_ENABLED=true
+WS_IP_RATE_LIMIT_ENABLED=true
+WS_DB_RATE_LIMIT_ENABLED=true
